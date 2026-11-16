@@ -16,7 +16,10 @@
 //   ---
 //
 // 변환: [[링크|별칭]] → 별칭, ![[그림.png]] → 첨부를 public/posts/<slug>/로 복사 후 마크다운 이미지
-import { readFile, writeFile, readdir, mkdir, copyFile, access } from 'node:fs/promises';
+//
+// 원칙: 이 스크립트로 들어온 글(frontmatter에 `obsidian:` 경로가 있는 글)의 원본은 Obsidian이다.
+//   레포에서 직접 고치면 다음 실행 때 덮어써진다. publish를 끄거나 노트를 지우면 레포에서도 지운다.
+import { readFile, writeFile, readdir, mkdir, copyFile, access, rm } from 'node:fs/promises';
 import { join, basename, extname } from 'node:path';
 import { homedir } from 'node:os';
 import { parse, stringify } from 'yaml';
@@ -73,6 +76,7 @@ if (!(await exists(SRC))) {
 }
 
 let count = 0;
+const published = new Set();
 for (const file of await walk(SRC)) {
   const text = await readFile(file, 'utf8');
   const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
@@ -93,19 +97,29 @@ for (const file of await walk(SRC)) {
   body = body.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, n, alias) => alias ?? n);
 
   const { publish, slug: _s, ...rest } = fm;
+  const target = join(OUT, `${slug}.md`);
+  const rel = file.replace(VAULT + '/', '');
+  published.add(slug);
+
+  // 노트에 date가 없으면 처음 발행한 날짜를 유지한다 (실행할 때마다 날짜가 바뀌지 않게)
+  let date = rest.date;
+  if (!date) {
+    const old = (await exists(target)) ? (await readFile(target, 'utf8')).match(/^date: (.+)$/m)?.[1] : null;
+    date = old ?? new Date().toISOString().slice(0, 10);
+    console.warn(`  ! ${rel}: date가 없어 ${date}로 둡니다. 노트에 date를 적어두세요.`);
+  }
   const out = {
     title: rest.title ?? basename(file, '.md'),
-    date: rest.date ?? new Date().toISOString().slice(0, 10),
     category: rest.category ?? 'study',
     ...rest,
+    date,
+    obsidian: rel,
   };
-  delete out.tags_obsidian;
-  const target = join(OUT, `${slug}.md`);
   const content = `---\n${stringify(out).trim()}\n---\n\n${body.trim()}\n`;
 
   const prev = (await exists(target)) ? await readFile(target, 'utf8') : null;
   const state = prev === null ? '새 글' : prev === content ? '변경 없음' : '갱신';
-  console.log(`${state.padEnd(6)}  ${slug}  ←  ${file.replace(VAULT + '/', '')}`);
+  console.log(`${state.padEnd(6)}  ${slug}  ←  ${rel}`);
   if (state === '변경 없음') continue;
   count++;
   if (dry) continue;
@@ -119,5 +133,19 @@ for (const file of await walk(SRC)) {
     await mkdir(dir, { recursive: true });
     await copyFile(src, join(dir, basename(a)));
   }
+}
+// Obsidian에서 내려간 글 정리
+for (const f of await readdir(OUT).catch(() => [])) {
+  if (!f.endsWith('.md')) continue;
+  const slug = f.slice(0, -3);
+  if (published.has(slug)) continue;
+  const text = await readFile(join(OUT, f), 'utf8');
+  const src = text.match(/^obsidian: (.+)$/m)?.[1];
+  if (!src) continue; // 레포에서 직접 쓴 글은 건드리지 않는다
+  console.log(`내림    ${slug}  (${src}: publish 해제 또는 삭제)`);
+  count++;
+  if (dry) continue;
+  await rm(join(OUT, f));
+  await rm(join(PUBLIC, slug), { recursive: true, force: true });
 }
 console.log(dry ? `\n(dry) 변경 예정 ${count}건` : `\n완료: ${count}건`);
