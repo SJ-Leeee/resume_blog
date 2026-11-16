@@ -1,0 +1,54 @@
+---
+import Base from '@/layouts/Base.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import PostList from '@/components/PostList.astro';
+import Timeline from '@/components/Timeline.astro';
+import { site } from '@/data/site';
+import { getProjects, getPosts } from '@/lib/content';
+import { getTimeline } from '@/lib/timeline';
+
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+const posts = (await getPosts()).slice(0, 4);
+const timeline = await getTimeline(24);
+---
+<Base>
+  <section class="hero">
+    <h1>{site.tagline}</h1>
+    <p class="intro muted">
+      {site.name}입니다. 만든 것과 배운 것, 기억에 남는 활동을 이곳에 모아둡니다.
+    </p>
+    <div class="now">
+      <span class="badge ongoing">요즘</span>
+      <ul>{site.now.map((n) => <li>{n}</li>)}</ul>
+    </div>
+  </section>
+
+  {projects.length > 0 && (
+    <section class="section">
+      <div class="section-head"><h2>대표 프로젝트</h2><a href="/projects">전체 보기 →</a></div>
+      <div class="grid">{projects.map((p) => <ProjectCard project={p} />)}</div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="section-head"><h2>최근 글</h2><a href="/posts">전체 보기 →</a></div>
+      <PostList posts={posts} />
+    </section>
+  )}
+
+  <section class="section">
+    <div class="section-head"><h2>활동</h2></div>
+    <Timeline items={timeline} />
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 56px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 700; letter-spacing: -0.04em; max-width: 16em; }
+  .intro { margin: 16px 0 0; font-size: 17px; }
+  .now { margin-top: 28px; display: flex; gap: 12px; align-items: baseline; }
+  .now ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import { getPosts, fmtDate } from '@/lib/content';
+import { categoryLabel } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p, i) => ({
+    params: { slug: p.id },
+    props: { post: p, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+const { post, newer, older } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const minutes = Math.max(1, Math.round((post.body?.length ?? 0) / 600));
+---
+<Base title={d.title} description={d.summary} ogImage={`/og/posts/${post.id}.png`}>
+  <article>
+    <header>
+      <div class="meta">
+        <a href="/posts">{categoryLabel[d.category]}</a>
+        <span>·</span>
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        <span>·</span>
+        <span>{minutes}분</span>
+        {d.status === 'ongoing' && <span class="badge ongoing">진행 중</span>}
+      </div>
+      <h1>{d.title}</h1>
+      {d.summary && <p class="summary">{d.summary}</p>}
+      {d.updated && <p class="updated muted">마지막 수정 {fmtDate(d.updated)}</p>}
+    </header>
+    {d.cover && <Image src={d.cover} alt="" width={1440} class="cover" />}
+    {d.status === 'ongoing' && (
+      <aside class="ongoing-note">아직 진행 중인 글입니다. 내용이 계속 추가됩니다.</aside>
+    )}
+    <div class="prose"><Content /></div>
+    {d.tags.length > 0 && <p class="tags">{d.tags.map((t) => <span class="badge">#{t}</span>)}</p>}
+  </article>
+
+  <nav class="pager no-print">
+    {older ? <a href={`/posts/${older.id}`}><span class="muted">이전 글</span>{older.data.title}</a> : <span />}
+    {newer ? <a href={`/posts/${newer.id}`} class="r"><span class="muted">다음 글</span>{newer.data.title}</a> : <span />}
+  </nav>
+
+  <!-- 댓글(giscus): https://giscus.app 에서 설정값을 받아 아래 주석을 풀면 된다
+  <script src="https://giscus.app/client.js" data-repo="" data-repo-id="" data-category=""
+    data-category-id="" data-mapping="pathname" data-theme="preferred_color_scheme"
+    data-lang="ko" crossorigin="anonymous" async></script>
+  -->
+</Base>
+
+<style>
+  article { padding-top: 48px; }
+  .meta { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+  .meta a:hover { color: var(--fg); }
+  h1 { font-size: clamp(28px, 5vw, 38px); margin-top: 14px; letter-spacing: -0.035em; }
+  .summary { font-size: 18px; color: var(--muted); margin: 14px 0 0; }
+  .updated { font-size: 13px; margin: 8px 0 0; }
+  header { margin-bottom: 40px; }
+  .cover { border-radius: 14px; margin-bottom: 40px; }
+  .ongoing-note {
+    background: var(--ongoing-soft); color: var(--ongoing); font-size: 14px;
+    padding: 10px 14px; border-radius: 8px; margin-bottom: 32px;
+  }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 48px; }
+  .pager {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line);
+  }
+  .pager a { display: flex; flex-direction: column; gap: 2px; font-weight: 500; }
+  .pager a:hover { color: var(--accent); }
+  .pager span.muted { font-size: 13px; font-weight: 400; }
+  .pager .r { text-align: right; }
+</style>

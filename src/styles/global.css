@@ -1,0 +1,110 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+:root {
+  --bg: #fbfbf9;
+  --bg-soft: #f3f3ef;
+  --fg: #1b1b19;
+  --muted: #6c6b66;
+  --line: #e5e4de;
+  --accent: #2d6a4f;
+  --accent-soft: #e3efe8;
+  --ongoing: #b45309;
+  --ongoing-soft: #fdf0dc;
+
+  --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --w: 720px;
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121211; --bg-soft: #1b1b1a; --fg: #ececea; --muted: #9b9a94; --line: #2a2a28;
+    --accent: #74c69d; --accent-soft: #1d2d25; --ongoing: #f0b45a; --ongoing-soft: #2d2416;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #121211; --bg-soft: #1b1b1a; --fg: #ececea; --muted: #9b9a94; --line: #2a2a28;
+  --accent: #74c69d; --accent-soft: #1d2d25; --ongoing: #f0b45a; --ongoing-soft: #2d2416;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; }
+
+.container { max-width: var(--w); margin: 0 auto; padding: 0 20px; }
+
+h1, h2, h3 { line-height: 1.3; letter-spacing: -0.025em; margin: 0; }
+.section { margin-top: 72px; }
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 20px;
+}
+.section-head h2 { font-size: 15px; font-weight: 600; color: var(--muted); }
+.section-head a { font-size: 14px; color: var(--muted); }
+.section-head a:hover { color: var(--fg); }
+
+.muted { color: var(--muted); }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 500; line-height: 1;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--bg-soft); color: var(--muted);
+  white-space: nowrap;
+}
+.badge.accent { background: var(--accent-soft); color: var(--accent); }
+.badge.ongoing { background: var(--ongoing-soft); color: var(--ongoing); }
+.badge.ongoing::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+}
+
+/* 글 본문 */
+.prose { font-size: 17px; line-height: 1.85; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font-size: 1.4em; margin-top: 2.2em; }
+.prose h3 { font-size: 1.15em; margin-top: 1.8em; }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: 0.3em; }
+.prose blockquote {
+  margin-left: 0; padding-left: 1em; border-left: 3px solid var(--line); color: var(--muted);
+}
+.prose code { font-family: var(--mono); font-size: 0.88em; }
+.prose :not(pre) > code { background: var(--bg-soft); padding: 0.15em 0.4em; border-radius: 5px; }
+.prose pre {
+  padding: 16px 18px; border-radius: var(--radius); overflow-x: auto;
+  border: 1px solid var(--line); font-size: 14px; line-height: 1.6;
+}
+.prose img { border-radius: var(--radius); margin: 1.6em auto; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+
+.astro-code, .astro-code span { background-color: var(--bg-soft) !important; }
+:root[data-theme='dark'] .astro-code, :root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span { color: var(--shiki-dark) !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; font-size: 13px; }
+}

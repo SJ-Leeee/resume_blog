@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel/
+docs/
+
+# 원본 이력서·자기소개서(전화번호 포함) — 공개 레포에 올리지 않는다
+docs/
+.omc/
+.taste-skill/

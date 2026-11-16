@@ -1,0 +1,18 @@
+# 매일 한 번 사이트를 다시 빌드해 GitHub 활동 타임라인을 갱신한다.
+# 배포 서비스(Vercel/Cloudflare Pages)에서 Deploy Hook URL을 만들어
+# 레포 Settings → Secrets 에 DEPLOY_HOOK_URL 로 넣으면 동작한다.
+name: daily-rebuild
+on:
+  schedule:
+    - cron: '0 15 * * *' # 매일 00:00 KST
+  workflow_dispatch:
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deploy hook
+        env:
+          HOOK: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "DEPLOY_HOOK_URL 미설정 — 건너뜀"; exit 0; fi
+          curl -fsS -X POST "$HOOK"
