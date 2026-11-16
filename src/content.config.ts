@@ -36,6 +36,12 @@ const projects = defineCollection({
       /** "owner/name" — 빌드 때 최근 업데이트·언어를 GitHub에서 가져온다 */
       repo: z.string().optional(),
       demo: z.url().optional(),
+      /** 어떻게 써볼 수 있는가: web은 바로 접속, 나머지는 스크린샷·설치 방법 */
+      platform: z.enum(['web', 'macos', 'cli', 'library', 'system']).default('web'),
+      team: z.string().optional(),
+      role: z.string().optional(),
+      /** 발표 영상, 패키지, 문서 등 추가 링크 */
+      links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
       status: z.enum(['live', 'wip', 'archived']).default('wip'),
       stack: z.array(z.string()).default([]),
       started: z.coerce.date(),

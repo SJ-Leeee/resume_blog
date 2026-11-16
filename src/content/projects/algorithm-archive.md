@@ -5,7 +5,7 @@ repo: SJ-Leeee/algorithm-archive
 status: wip
 stack: [Python]
 started: 2025-07-10
-order: 50
+order: 90
 ---
 
 꾸준히 풀어온 백준 문제 풀이 저장소.
