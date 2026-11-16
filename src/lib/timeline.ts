@@ -27,12 +27,14 @@ export async function getTimeline(limit = 20): Promise<TimelineItem[]> {
       text: p.data.title,
       href: `/posts/${p.id}`,
     })),
-    ...projects.flatMap((p) => {
-      const base = { type: 'project' as const, label: '프로젝트', href: `/projects/${p.id}` };
-      const list: TimelineItem[] = [{ ...base, date: p.data.started, text: `${p.data.title} 시작` }];
-      if (p.data.ended) list.push({ ...base, date: p.data.ended, text: `${p.data.title} 마무리` });
-      return list;
-    }),
+    // 프로젝트는 한 줄: 끝났으면 완료일에, 진행 중이면 시작일에
+    ...projects.map((p) => ({
+      type: 'project' as const,
+      label: '프로젝트',
+      href: `/projects/${p.id}`,
+      date: p.data.ended ?? p.data.started,
+      text: p.data.ended ? `${p.data.title} 완료` : `${p.data.title} 시작`,
+    })),
     ...gh.map((g) => ({
       date: g.date,
       type: 'github' as const,

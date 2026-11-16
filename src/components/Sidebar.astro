@@ -1,0 +1,135 @@
+---
+import { site } from '@/data/site';
+
+const path = Astro.url.pathname;
+const isHome = path === '/';
+// 홈에서는 섹션으로 스크롤, 다른 페이지에서는 해당 페이지로
+const nav = [
+  { id: 'about', label: '소개', page: '/' },
+  { id: 'projects', label: '만든 것', page: '/projects' },
+  { id: 'posts', label: '글', page: '/posts' },
+  { id: 'activity', label: '활동', page: '/#activity' },
+  { id: 'footprint', label: '발자취', page: '/resume' },
+];
+const active = (n: (typeof nav)[number]) =>
+  !isHome && n.page !== '/' && !n.page.startsWith('/#') && path.startsWith(n.page);
+---
+<aside class="side no-print">
+  <div class="inner">
+    <a href="/" class="name" data-enter>{site.name}</a>
+    <p class="role" data-enter="2">{site.role}</p>
+    <p class="tagline" data-enter="2">{site.tagline}</p>
+
+    <nav aria-label="사이트" data-enter="3">
+      <ul>
+        {nav.map((n) => (
+          <li>
+            <a
+              href={isHome ? `#${n.id}` : n.page}
+              data-section={isHome ? n.id : undefined}
+              aria-current={active(n) ? 'page' : undefined}
+            >
+              <span class="bar" aria-hidden="true"></span>{n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="now" data-enter="3">
+      <p class="mono label">요즘</p>
+      <ul>{site.now.map((n) => <li>{n}</li>)}</ul>
+    </div>
+
+    <div class="foot">
+      <a href={`https://github.com/${site.github}`} target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+      </a>
+      <a href={`mailto:${site.email}`} aria-label="이메일" title={site.email}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </a>
+      <a href="/rss.xml" aria-label="RSS" title="RSS">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.4" fill="currentColor"/></svg>
+      </a>
+      <button id="theme" aria-label="밝게/어둡게 전환" title="밝게/어둡게">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  document.getElementById('theme')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const cur = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+
+  // 홈: 지금 보고 있는 섹션을 왼쪽 메뉴에 표시
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-section]')];
+  if (links.length) {
+    const byId = new Map(links.map((a) => [a.dataset.section!, a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          byId.get(e.target.id)?.setAttribute('aria-current', 'true');
+        }
+      },
+      { rootMargin: '-35% 0px -60% 0px' },
+    );
+    byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+</script>
+
+<style>
+  .side { position: sticky; top: 0; height: 100vh; }
+  .inner {
+    height: 100%; display: flex; flex-direction: column;
+    padding: 96px 0 48px;
+  }
+  .name {
+    font-family: var(--serif); font-weight: 700; font-size: 44px; line-height: 1.15;
+    letter-spacing: -0.03em; align-self: flex-start;
+  }
+  .role { margin: 10px 0 0; font-size: 17px; font-weight: 600; color: var(--ink-2); }
+  .tagline { margin: 14px 0 0; font-size: 16px; color: var(--muted); max-width: 18em; }
+
+  nav { margin-top: 56px; }
+  nav ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  nav a {
+    display: inline-flex; align-items: center; gap: 14px; padding: 6px 0;
+    font-size: 14px; font-weight: 600; color: var(--muted); transition: color .2s;
+  }
+  .bar { width: 28px; height: 1px; background: currentColor; transition: width .3s var(--ease); }
+  nav a:hover, nav a[aria-current] { color: var(--ink); }
+  nav a:hover .bar, nav a[aria-current] .bar { width: 56px; }
+
+  .now { margin-top: 48px; max-width: 280px; }
+  .label { margin: 0 0 8px; color: var(--muted); font-family: var(--sans); font-weight: 600; font-size: 13px; }
+  .now ul { list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .now li { position: relative; padding-left: 14px; }
+  .now li + li { margin-top: 4px; }
+  .now li::before {
+    content: ''; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--amber);
+  }
+
+  .foot { margin-top: auto; display: flex; gap: 18px; align-items: center; }
+  .foot a, .foot button {
+    color: var(--muted); display: inline-flex; padding: 2px; transition: color .2s, transform .2s var(--ease);
+  }
+  .foot button { background: none; border: 0; cursor: pointer; }
+  .foot a:hover, .foot button:hover { color: var(--ink); transform: translateY(-2px); }
+
+  @media (max-width: 1024px) {
+    .side { position: static; height: auto; }
+    .inner { padding: 56px 0 0; }
+    .name { font-size: 36px; }
+    nav, .now { display: none; }
+    .foot { margin-top: 24px; }
+  }
+</style>

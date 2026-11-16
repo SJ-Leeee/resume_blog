@@ -1,30 +1,33 @@
 ---
 import Base from '@/layouts/Base.astro';
-import ProjectCard from '@/components/ProjectCard.astro';
+import PageHead from '@/components/PageHead.astro';
+import ProjectRow from '@/components/ProjectRow.astro';
 import { getProjects } from '@/lib/content';
 
 const projects = await getProjects();
 const active = projects.filter((p) => p.data.status !== 'archived');
-const archived = projects.filter((p) => p.data.status === 'archived');
+const done = projects.filter((p) => p.data.status === 'archived');
 ---
-<Base title="프로젝트" description="만들고 있는 것, 만들었던 것">
-  <header class="page-head">
-    <h1>프로젝트</h1>
-    <p class="muted">무엇을 왜 만들었는지. 웹으로 띄운 것은 바로 써볼 수 있습니다.</p>
-  </header>
-  <div class="grid">{active.map((p) => <ProjectCard project={p} />)}</div>
-  {archived.length > 0 && (
-    <section class="section">
-      <div class="section-head"><h2>지난 프로젝트</h2></div>
-      <div class="grid">{archived.map((p) => <ProjectCard project={p} />)}</div>
+<Base title="만든 것" description="직접 만든 서비스와 도구" width="wide">
+  <PageHead
+    title="만든 것"
+    lead="웹은 바로 열어볼 수 있고, 앱과 CLI는 화면과 설치 방법을 적어 두었습니다."
+  />
+  {active.length > 0 && (
+    <section>
+      <h2 class="eyebrow">만드는 중</h2>
+      <div class="rows">{active.map((p) => <ProjectRow project={p} />)}</div>
+    </section>
+  )}
+  {done.length > 0 && (
+    <section class="block">
+      <h2 class="eyebrow">완료</h2>
+      <div class="rows">{done.map((p) => <ProjectRow project={p} />)}</div>
     </section>
   )}
 </Base>
 
 <style>
-  .page-head { padding: 40px 0 32px; }
-  h1 { font-size: 32px; }
-  .page-head p { margin: 8px 0 0; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .rows { display: grid; gap: 4px; }
+  .block { margin-top: 88px; }
 </style>

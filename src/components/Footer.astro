@@ -1,33 +1,20 @@
 ---
 import { site } from '@/data/site';
 ---
-<footer class="container no-print">
-  <div class="cta">
-    <p class="lead">함께 이야기하고 싶은 게 있다면</p>
-    <a href={`mailto:${site.email}`} class="mail">{site.email} →</a>
-  </div>
-  <div class="bottom">
-    <span>© {new Date().getFullYear()} {site.name}</span>
-    <span class="links">
-      {site.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
-      <a href="/rss.xml">RSS</a>
-    </span>
-  </div>
+<footer class="no-print">
+  <p class="lead">같이 만들거나 이야기하고 싶은 게 있다면</p>
+  <a href={`mailto:${site.email}`} class="mail link">{site.email}</a>
+  <p class="small muted">
+    © {new Date().getFullYear()} {site.name} · Astro로 만들고 직접 디자인했습니다.
+  </p>
 </footer>
 
 <style>
-  footer { margin-top: 120px; padding-bottom: 48px; }
-  .cta { border-top: 1px solid var(--line); padding-top: 40px; }
+  footer { margin-top: 144px; padding: 40px 0 72px; border-top: 1px solid var(--line); }
   .lead { margin: 0; color: var(--muted); font-size: 15px; }
   .mail {
-    display: inline-block; margin-top: 4px;
-    font-size: clamp(20px, 4vw, 26px); font-weight: 600; letter-spacing: -0.03em;
+    display: inline-block; margin-top: 6px;
+    font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: -0.02em;
   }
-  .mail:hover { color: var(--accent); }
-  .bottom {
-    margin-top: 48px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    font-size: 13px; color: var(--muted);
-  }
-  .links { display: flex; gap: 14px; }
-  .links a:hover { color: var(--fg); }
+  .small { margin: 40px 0 0; font-size: 13px; }
 </style>

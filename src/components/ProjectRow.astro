@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { platformLabel, projectStatusLabel } from '@/data/site';
+import { fmtMonth } from '@/lib/content';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const d = project.data;
+const href = `/projects/${project.id}`;
+const glyph = { web: 'WEB', macos: '⌘', cli: '>_', library: '{ }', system: 'C' } as const;
+const period = d.ended && fmtMonth(d.ended) !== fmtMonth(d.started)
+  ? `${fmtMonth(d.started)} — ${fmtMonth(d.ended)}`
+  : d.ended ? fmtMonth(d.started) : `${fmtMonth(d.started)} —`;
+---
+<article class="row">
+  <a href={href} class="hit" aria-label={`${d.title} 자세히 보기`}></a>
+  <div class="thumb">
+    {d.cover
+      ? <Image src={d.cover} alt={`${d.title} 화면`} width={320} />
+      : <span class="glyph mono">{glyph[d.platform]}</span>}
+  </div>
+  <div class="body">
+    <p class="when mono">{period}</p>
+    <h3>
+      {d.title}
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </h3>
+    <p class="summary">{d.summary}</p>
+    <p class="meta">
+      <span class:list={['badge', d.status === 'wip' && 'ongoing', d.status === 'live' && 'accent']}>
+        {d.status === 'wip' ? projectStatusLabel.wip : platformLabel[d.platform]}
+      </span>
+      {d.status === 'wip' && <span class="badge">{platformLabel[d.platform]}</span>}
+      {d.role && <span class="role">{d.role}</span>}
+    </p>
+    {d.stack.length > 0 && <ul class="chips">{d.stack.slice(0, 5).map((s) => <li>{s}</li>)}</ul>}
+    {d.demo && (
+      <a href={d.demo} target="_blank" rel="noopener" class="demo">바로 써보기 ↗</a>
+    )}
+  </div>
+</article>
+
+<style>
+  .row {
+    position: relative; display: grid; grid-template-columns: 128px 1fr; gap: 20px;
+    padding: 22px 24px; margin: 0 -24px; border-radius: 14px;
+    transition: background .25s, box-shadow .25s, transform .25s var(--ease);
+  }
+  .row:hover {
+    background: var(--surface); transform: translateY(-2px);
+    box-shadow: 0 1px 0 var(--line), 0 12px 32px -18px rgb(60 45 20 / .25);
+  }
+  .hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .when { margin: 0 0 4px; color: var(--muted); }
+  .thumb {
+    border-radius: 8px; overflow: hidden; border: 1px solid var(--line);
+    aspect-ratio: 4 / 3; background: var(--surface); margin-top: 4px;
+    display: grid; place-items: center;
+  }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: transform .5s var(--ease); }
+  .glyph { font-size: 20px; color: var(--muted); transition: color .25s; }
+  .row:hover .glyph { color: var(--accent); }
+  .row:hover .thumb :global(img) { transform: scale(1.025); }
+  h3 { font-size: 18px; display: flex; align-items: center; gap: 6px; }
+  .arrow { color: var(--muted); transition: transform .25s var(--ease), color .2s; }
+  .row:hover h3 { color: var(--accent); }
+  .row:hover .arrow { color: var(--accent); transform: translate(2px, -2px); }
+  .summary { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.65; }
+  .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+  .role { font-size: 13px; color: var(--muted); }
+  .chips { margin-top: 12px; }
+  .demo {
+    position: relative; z-index: 2; display: inline-block; margin-top: 14px;
+    font-size: 14px; font-weight: 600; color: var(--accent);
+  }
+  .demo:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 1fr; gap: 10px; }
+    .thumb { max-width: 160px; }
+  }
+</style>

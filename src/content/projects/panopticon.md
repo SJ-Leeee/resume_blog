@@ -10,6 +10,7 @@ stack: [NestJS, FastAPI, Kafka (MSK), OpenSearch, AWS ECS]
 started: 2025-10-27
 ended: 2025-11-29
 featured: true
+cover: ../../assets/projects/panopticon.jpg
 order: 1
 links:
   - { label: 발표 영상, href: 'https://youtu.be/l281cGm2agY' }

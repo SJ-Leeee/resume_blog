@@ -53,16 +53,16 @@ const minutes = Math.max(1, Math.round((post.body?.length ?? 0) / 600));
 </Base>
 
 <style>
-  article { padding-top: 48px; }
-  .meta { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
-  .meta a:hover { color: var(--fg); }
-  h1 { font-size: clamp(28px, 5vw, 38px); margin-top: 14px; letter-spacing: -0.035em; }
+  article { padding-top: 0; }
+  .meta { display: flex; gap: 8px; align-items: center; font-family: var(--mono); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .meta a:hover { color: var(--ink); }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: 38px; margin-top: 16px; letter-spacing: -0.03em; line-height: 1.35; }
   .summary { font-size: 18px; color: var(--muted); margin: 14px 0 0; }
   .updated { font-size: 13px; margin: 8px 0 0; }
   header { margin-bottom: 40px; }
   .cover { border-radius: 14px; margin-bottom: 40px; }
   .ongoing-note {
-    background: var(--ongoing-soft); color: var(--ongoing); font-size: 14px;
+    background: var(--amber-soft); color: var(--amber); font-size: 14px;
     padding: 10px 14px; border-radius: 8px; margin-bottom: 32px;
   }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 48px; }

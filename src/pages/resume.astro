@@ -1,95 +1,94 @@
 ---
-import { parse } from 'yaml';
-import raw from '@/data/resume.yaml?raw';
 import Base from '@/layouts/Base.astro';
+import { resume as r } from '@/lib/resume';
 
-interface Item { points?: string[] }
-interface Resume {
-  name: string; role: string; headline: string; intro: string; highlights: string[];
-  contact: { email: string; github?: string; blog?: string };
-  projects: (Item & { name: string; slug?: string; period: string; team?: string; role?: string })[];
-  experience: (Item & { org: string; role: string; period: string })[];
-  activities: (Item & { org: string; period: string })[];
-  education: { school: string; major: string; period: string }[];
-  certificates: { name: string; issuer: string; date: string }[];
-  skills: { group: string; items: string[] }[];
-}
-const r = parse(raw) as Resume;
 const strip = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
-<Base title="이력서" description={`${r.name} · ${r.role} — ${r.headline}`}>
-  <div class="tools no-print">
-    <button onclick="window.print()">PDF로 저장</button>
-  </div>
+<Base title="이력서" description={`${r.name} · ${r.role} — ${r.headline}`} width="wide">
   <article class="resume">
-    <header>
-      <h1>{r.name}</h1>
-      <p class="role">{r.role} · {r.headline}</p>
-      <p class="contact">
-        <a href={`mailto:${r.contact.email}`}>{r.contact.email}</a>
-        {r.contact.github && <a href={r.contact.github}>{strip(r.contact.github)}</a>}
-        {r.contact.blog && <a href={r.contact.blog}>{strip(r.contact.blog)}</a>}
+    <header data-enter="2">
+      <div class="top">
+        <div>
+          <h1><span class="screen">이력서</span><span class="paper">{r.name}</span></h1>
+          <p class="role">{r.role} · {r.headline}</p>
+        </div>
+        <button class="print no-print" onclick="window.print()">PDF로 저장</button>
+      </div>
+      <p class="contact mono">
+        <a href={`mailto:${r.contact.email}`} class="link">{r.contact.email}</a>
+        {r.contact.github && <a href={r.contact.github} class="link">{strip(r.contact.github)}</a>}
+        {r.contact.blog && <a href={r.contact.blog} class="link">{strip(r.contact.blog)}</a>}
       </p>
       <p class="intro">{r.intro}</p>
       <ul class="highlights">{r.highlights.map((h) => <li>{h}</li>)}</ul>
     </header>
 
     <section>
-      <h2>프로젝트</h2>
+      <h2 class="eyebrow">프로젝트</h2>
       {r.projects.map((p) => (
-        <div class="row">
-          <div class="head">
-            <strong>{p.slug ? <a href={`/projects/${p.slug}`}>{p.name}</a> : p.name}</strong>
-            <span class="muted">{p.period}</span>
+        <div class="item">
+          <span class="when mono">{p.period}</span>
+          <div>
+            <h3>{p.slug ? <a href={`/projects/${p.slug}`} class="link">{p.name}</a> : p.name}</h3>
+            {(p.team || p.role) && <p class="sub">{[p.team, p.role].filter(Boolean).join(' · ')}</p>}
+            {p.points && <ul>{p.points.map((x) => <li>{x}</li>)}</ul>}
           </div>
-          {(p.team || p.role) && <p class="sub muted">{[p.team, p.role].filter(Boolean).join(' | ')}</p>}
-          {p.points && <ul>{p.points.map((x) => <li>{x}</li>)}</ul>}
         </div>
       ))}
     </section>
 
     <section>
-      <h2>경력</h2>
+      <h2 class="eyebrow">경력</h2>
       {r.experience.map((e) => (
-        <div class="row">
-          <div class="head"><strong>{e.org} — {e.role}</strong><span class="muted">{e.period}</span></div>
-          {e.points && <ul>{e.points.map((x) => <li>{x}</li>)}</ul>}
+        <div class="item">
+          <span class="when mono">{e.period}</span>
+          <div>
+            <h3>{e.org} — {e.role}</h3>
+            {e.points && <ul>{e.points.map((x) => <li>{x}</li>)}</ul>}
+          </div>
         </div>
       ))}
     </section>
 
     <section>
-      <h2>활동</h2>
+      <h2 class="eyebrow">활동</h2>
       {r.activities.map((a) => (
-        <div class="row">
-          <div class="head"><strong>{a.org}</strong><span class="muted">{a.period}</span></div>
-          {a.points && <ul>{a.points.map((x) => <li>{x}</li>)}</ul>}
+        <div class="item">
+          <span class="when mono">{a.period}</span>
+          <div>
+            <h3>{a.org}</h3>
+            {a.points && <ul>{a.points.map((x) => <li>{x}</li>)}</ul>}
+          </div>
         </div>
       ))}
     </section>
 
-    <div class="two">
-      <section>
-        <h2>기술</h2>
-        <dl class="skills">
-          {r.skills.filter((s) => s.items.length).map((s) => (
-            <div><dt>{s.group}</dt><dd>{s.items.join(', ')}</dd></div>
-          ))}
-        </dl>
-      </section>
-      <section>
-        <h2>자격증</h2>
-        {r.certificates.map((c) => (
-          <div class="cert"><strong>{c.name}</strong><span class="muted">{c.issuer} · {c.date}</span></div>
-        ))}
-      </section>
-    </div>
+    <section>
+      <h2 class="eyebrow">기술</h2>
+      {r.skills.filter((s) => s.items.length).map((s) => (
+        <div class="item center">
+          <span class="when mono">{s.group}</span>
+          <ul class="chips">{s.items.map((i) => <li>{i}</li>)}</ul>
+        </div>
+      ))}
+    </section>
 
     <section>
-      <h2>학력</h2>
+      <h2 class="eyebrow">자격증</h2>
+      {r.certificates.map((c) => (
+        <div class="item">
+          <span class="when mono">{c.date}</span>
+          <div><h3>{c.name}</h3><p class="sub">{c.issuer}</p></div>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2 class="eyebrow">학력</h2>
       {r.education.map((e) => (
-        <div class="row">
-          <div class="head"><strong>{e.school} — {e.major}</strong><span class="muted">{e.period}</span></div>
+        <div class="item">
+          <span class="when mono">{e.period}</span>
+          <div><h3>{e.school}</h3><p class="sub">{e.major}</p></div>
         </div>
       ))}
     </section>
@@ -97,43 +96,40 @@ const strip = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 </Base>
 
 <style>
-  .tools { display: flex; justify-content: flex-end; padding-top: 24px; }
-  .tools button {
-    font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: 40px; letter-spacing: -0.03em; }
+  .role { margin: 8px 0 0; font-size: 17px; color: var(--ink-2); }
+  .paper { display: none; }
+  .print {
+    white-space: nowrap;
+    font: inherit; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    transition: transform .2s var(--ease), border-color .2s;
   }
-  .tools button:hover { border-color: var(--fg); }
-  .resume { padding-top: 16px; }
-  h1 { font-size: 34px; }
-  .role { margin: 4px 0 0; font-size: 18px; color: var(--muted); }
-  .contact { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 0; font-size: 14px; }
-  .contact a { color: var(--accent); }
-  .intro { margin: 20px 0 0; font-size: 16px; }
-  section { margin-top: 44px; }
-  h2 {
-    font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em;
-    padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
-  }
-  .row + .row { margin-top: 22px; }
-  .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-  .head span { font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .head a:hover { color: var(--accent); }
-  .sub { margin: 2px 0 0; font-size: 15px; }
-  ul { margin: 8px 0 0; padding-left: 1.2em; font-size: 15px; }
-  li + li { margin-top: 4px; }
-  .skills { margin: 0; display: grid; gap: 8px; }
-  .skills div { display: grid; grid-template-columns: 96px 1fr; font-size: 15px; }
-  .highlights { margin-top: 16px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  .cert { display: flex; flex-direction: column; font-size: 15px; }
-  .cert + .cert { margin-top: 10px; }
-  .cert span { font-size: 13px; }
-  .skills dt { color: var(--muted); }
-  .skills dd { margin: 0; }
+  .print:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .contact { display: flex; gap: 20px; flex-wrap: wrap; margin: 18px 0 0; color: var(--accent); }
+  .intro { margin: 28px 0 0; font-size: 16.5px; color: var(--ink-2); }
+  .highlights { margin: 16px 0 0; padding-left: 1.2em; font-size: 15.5px; color: var(--ink-2); }
+  .highlights li + li { margin-top: 4px; }
+  section { margin-top: 72px; }
+  .item { display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
+  .item + .item { margin-top: 28px; }
+  .item.center { align-items: center; }
+  .item.center + .item.center { margin-top: 12px; }
+  .when { color: var(--muted); padding-top: 3px; }
+  h3 { font-size: 17px; }
+  .sub { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+  .item ul:not(.chips) { margin: 10px 0 0; padding-left: 1.1em; font-size: 15px; color: var(--ink-2); line-height: 1.7; }
+  .item li + li { margin-top: 4px; }
 
+  @media (max-width: 640px) { .item { grid-template-columns: 1fr; gap: 4px; } }
   @media print {
-    .resume { padding: 0; }
-    section { margin-top: 24px; break-inside: avoid; }
-    .contact a { color: #000; }
+    .screen { display: none; }
+    .paper { display: inline; }
+    h1 { font-size: 28px; }
+    section { margin-top: 28px; break-inside: avoid-page; }
+    .item { grid-template-columns: 150px 1fr; }
+    .eyebrow { margin-bottom: 14px; }
+    .contact, a { color: #000; }
   }
 </style>

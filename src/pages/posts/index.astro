@@ -1,30 +1,22 @@
 ---
 import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
 import PostList from '@/components/PostList.astro';
 import { getPosts } from '@/lib/content';
 
 const study = await getPosts('study');
 const life = await getPosts('life');
 ---
-<Base title="글" description="공부한 것을 정리한 글과, 기억에 남는 활동의 기록">
-  <header class="page-head">
-    <h1>글</h1>
-    <p class="muted">한 주제를 끝까지 파본 기록과, 기억에 남는 활동들.</p>
-  </header>
-
+<Base title="글" description="한 주제를 끝까지 파본 기록과, 기억에 남는 활동" width="wide">
+  <PageHead title="글" lead="공부는 한 주제를 끝까지 파본 기록이고, 기록은 기억에 남는 활동입니다." />
   <section>
-    <div class="section-head"><h2>공부</h2></div>
-    {study.length ? <PostList posts={study} showCategory={false} /> : <p class="muted">준비 중입니다.</p>}
+    <h2 class="eyebrow">공부</h2>
+    {study.length ? <PostList posts={study} showCategory={false} /> : <p class="muted">첫 글을 준비하고 있습니다.</p>}
   </section>
-
-  <section class="section">
-    <div class="section-head"><h2>기록</h2></div>
-    {life.length ? <PostList posts={life} showCategory={false} /> : <p class="muted">준비 중입니다.</p>}
+  <section class="block">
+    <h2 class="eyebrow">기록</h2>
+    {life.length ? <PostList posts={life} showCategory={false} /> : <p class="muted">첫 기록을 준비하고 있습니다.</p>}
   </section>
 </Base>
 
-<style>
-  .page-head { padding: 40px 0 40px; }
-  h1 { font-size: 32px; }
-  .page-head p { margin: 8px 0 0; }
-</style>
+<style>.block { margin-top: 88px; }</style>

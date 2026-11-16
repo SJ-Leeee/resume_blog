@@ -59,7 +59,7 @@ experience:
 
 activities:
   - org: JDC 해커톤 1회
-    period: 2026.01
+    period: '2026.01'
   - org: 크래프톤 정글 — SW 엔지니어 과정 수료
     period: 2025.07 – 2025.12 (5개월)
     points:
@@ -78,13 +78,13 @@ education:
 certificates:
   - name: SQLD
     issuer: 한국데이터산업진흥원
-    date: 2025.04
+    date: '2025.04'
   - name: AWS Certified Solutions Architect – Associate
     issuer: Amazon Web Services
-    date: 2023.03
+    date: '2023.03'
   - name: 정보처리산업기사
     issuer: 한국산업인력공단
-    date: 2022.09
+    date: '2022.09'
 
 skills:
   - group: Language

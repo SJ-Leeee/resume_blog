@@ -2,9 +2,10 @@
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
 import { getProjects, fmtDate, fmtMonth } from '@/lib/content';
 import { getRepo } from '@/lib/github';
-import { projectStatusLabel } from '@/data/site';
+import { projectStatusLabel, platformLabel } from '@/data/site';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -14,52 +15,62 @@ const { project } = Astro.props;
 const d = project.data;
 const { Content } = await render(project);
 const repo = d.repo ? await getRepo(d.repo) : null;
-const period = `${fmtMonth(d.started)} – ${d.ended ? fmtMonth(d.ended) : '진행 중'}`;
+const period = `${fmtMonth(d.started)} — ${d.ended ? fmtMonth(d.ended) : '진행 중'}`;
+const facts = [
+  ['기간', period],
+  ['형태', platformLabel[d.platform]],
+  d.team && ['팀', d.team],
+  d.role && ['역할', d.role],
+  repo && ['최근 커밋', fmtDate(repo.pushedAt)],
+].filter(Boolean) as [string, string][];
 ---
 <Base title={d.title} description={d.summary} ogImage={`/og/projects/${project.id}.png`}>
   <article>
-    <a href="/projects" class="back muted">← 프로젝트</a>
-    <header>
-      <span class:list={['badge', d.status === 'live' && 'accent', d.status === 'wip' && 'ongoing']}>
-        {projectStatusLabel[d.status]}
-      </span>
-      <h1>{d.title}</h1>
-      <p class="summary">{d.summary}</p>
+    <PageHead title={d.title} lead={d.summary} back={{ href: '/projects', label: '만든 것' }}>
       <div class="actions">
-        {d.demo && <a href={d.demo} target="_blank" rel="noopener" class="btn primary">사용해보기 ↗</a>}
+        {d.demo && <a href={d.demo} target="_blank" rel="noopener" class="btn primary">바로 써보기 ↗</a>}
         {d.repo && <a href={`https://github.com/${d.repo}`} target="_blank" rel="noopener" class="btn">GitHub</a>}
+        {d.links.map((l) => <a href={l.href} target="_blank" rel="noopener" class="btn">{l.label}</a>)}
       </div>
-      <dl>
-        <div><dt>기간</dt><dd>{period}</dd></div>
-        {d.stack.length > 0 && <div><dt>기술</dt><dd>{d.stack.join(', ')}</dd></div>}
-        {repo && <div><dt>최근 업데이트</dt><dd>{fmtDate(repo.pushedAt)}</dd></div>}
-      </dl>
-    </header>
-    {d.cover && <Image src={d.cover} alt="" width={1440} class="cover" />}
+    </PageHead>
+
+    {d.cover && (
+      <figure class="cover"><Image src={d.cover} alt={`${d.title} 화면`} width={1280} /></figure>
+    )}
+
+    <dl class="facts">
+      <div><dt>상태</dt><dd>
+        <span class:list={['badge', d.status === 'wip' && 'ongoing', d.status === 'live' && 'accent']}>{projectStatusLabel[d.status]}</span>
+      </dd></div>
+      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      {d.stack.length > 0 && (
+        <div class="wide"><dt>기술</dt><dd><ul class="chips">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+      )}
+    </dl>
+
     <div class="prose"><Content /></div>
   </article>
 </Base>
 
 <style>
-  article { padding-top: 32px; }
-  .back { font-size: 14px; }
-  .back:hover { color: var(--fg); }
-  header { margin: 28px 0 40px; }
-  h1 { font-size: clamp(28px, 5vw, 36px); margin-top: 12px; }
-  .summary { font-size: 18px; color: var(--muted); margin: 10px 0 0; }
-  .actions { display: flex; gap: 10px; margin-top: 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
   .btn {
-    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
-    font-size: 14px; font-weight: 500;
+    padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+    font-size: 14px; font-weight: 600; background: var(--surface);
+    transition: transform .2s var(--ease), border-color .2s, background .2s;
   }
-  .btn:hover { border-color: var(--fg); }
-  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .btn.primary:hover { opacity: .88; }
-  dl {
-    display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 28px 0 0; padding-top: 20px;
-    border-top: 1px solid var(--line); font-size: 14px;
+  .btn:hover { transform: translateY(-1px); border-color: var(--ink); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .cover {
+    margin: 0 0 40px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+    box-shadow: 0 24px 48px -32px rgb(60 45 20 / .4);
   }
-  dt { color: var(--muted); font-size: 12px; }
-  dd { margin: 2px 0 0; }
-  .cover { border-radius: 14px; margin-bottom: 40px; border: 1px solid var(--line); }
+  .facts {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 24px; margin: 0 0 56px;
+    padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .facts .wide { grid-column: 1 / -1; }
+  dt { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  dd { margin: 6px 0 0; font-size: 15px; }
 </style>
