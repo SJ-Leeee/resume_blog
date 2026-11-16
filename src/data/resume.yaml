@@ -51,6 +51,9 @@ projects:
       - 가상 메모리, 페이지 폴트 핸들링, Lazy Loading 구현
 
 experience:
+  - org: 코드넛
+    role: 백엔드 개발자
+    period: 재직 중
   - org: 밀레토스 학원
     role: 수학강사
     period: 2021.05 – 2023.01, 2024.06 – 2025.07 (2년 9개월)

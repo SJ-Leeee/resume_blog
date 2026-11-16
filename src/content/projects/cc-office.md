@@ -7,10 +7,11 @@ team: 개인
 stack: [Swift, Claude Code Hooks]
 started: 2026-10-25
 featured: true
+cover: ../../assets/projects/cc-office.png
 order: 3
 ---
 
-<!-- TODO: 스크린샷(오피스 창, 메뉴바 팝오버)을 이 파일 옆에 두고 cover로 지정 -->
+> 지금 다듬는 중입니다. 쓸 만해지면 저장소를 공개할 예정입니다.
 
 ## 왜
 
